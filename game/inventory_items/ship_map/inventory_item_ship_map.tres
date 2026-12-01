@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3 uid="uid://20rrqf0la7uk"]
+
+[ext_resource type="Script" path="res://game/inventory_items/ship_map/inventory_item_ship_map_state.gd" id="1_6ohea"]
+
+[resource]
+resource_name = "ShipMap"
+script = ExtResource("1_6ohea")
+script_name = "ShipMap"
+scene = "res://game/inventory_items/ship_map/inventory_item_ship_map.tscn"

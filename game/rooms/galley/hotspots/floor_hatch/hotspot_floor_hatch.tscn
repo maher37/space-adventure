@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bsxi47dv5jbms"]
+
+[ext_resource type="Script" path="res://game/rooms/galley/hotspots/floor_hatch/hotspot_floor_hatch.gd" id="1_4pabv"]
+
+[node name="FloorHatch" type="Area2D" unique_id=1087249247]
+script = ExtResource("1_4pabv")
+script_name = "FloorHatch"
+description = "Floor Hatch"
+cursor = 1
+interaction_polygon = PackedVector2Array()
+
+[node name="InteractionPolygon" type="CollisionPolygon2D" parent="." unique_id=994323241]
+visible = false
+modulate = Color(1, 0, 1, 1)
+polygon = PackedVector2Array(-12, -12, 12, -12, 12, 12, -12, 12)

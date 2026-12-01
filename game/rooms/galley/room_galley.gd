@@ -20,6 +20,7 @@ func _on_room_entered() -> void:
 	machine.position = Vector2(113, 40)
 
 	get_prop("SpaceNickel").visible = state.couch_searched and not state.nickel_taken
+	Globals.play_music("galley")
 	if not state.intro_done:
 		C.player.teleport_to_marker("Start")
 		C.player.face_right()
@@ -32,8 +33,10 @@ func _on_room_transition_finished() -> void:
 	if state.intro_done:
 		return
 	state.intro_done = true
+	I.ShipMap.add()
 	await C.player.say("Another glorious shift as Third-Class Snack Restocker.")
 	await C.player.say("Today I finally get onto the bridge. Somehow.")
+	await C.player.say("Good thing I've got my deck map. (Press M, or look at it in my pockets.)")
 
 
 # Called before Popochiu unloads the room.

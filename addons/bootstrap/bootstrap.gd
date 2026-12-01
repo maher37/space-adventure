@@ -13,6 +13,26 @@ func _enter_tree() -> void:
 		_run3.call_deferred()
 	elif step == "4":
 		_run4.call_deferred()
+	elif step == "5":
+		_run5.call_deferred()
+
+
+# Step 5 (Dec 2026): floor hatch hotspot and the ship map item.
+func _run5() -> void:
+	await _wait(4.0)
+	print("BOOT5: item ship_map ", PopochiuInventoryItemFactory.new().create("ShipMap"))
+	await _wait(1.0)
+	EditorInterface.open_scene_from_path("res://game/rooms/galley/room_galley.tscn")
+	await _wait(2.0)
+	var room: Node = EditorInterface.get_edited_scene_root()
+	var hp := PopochiuHotspotFactory.PopochiuHotspotFactoryParam.new()
+	hp.obj_name = "floor_hatch"; hp.room = room; hp.is_interactive = true
+	print("BOOT5: hotspot floor_hatch ", PopochiuHotspotFactory.new().create(hp))
+	await _wait(1.0)
+	EditorInterface.save_scene()
+	await _wait(2.0)
+	print("BOOT5: done")
+	get_tree().quit()
 
 
 func _run4() -> void:

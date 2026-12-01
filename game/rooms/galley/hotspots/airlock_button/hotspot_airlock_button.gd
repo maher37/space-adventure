@@ -24,7 +24,9 @@ func on_push() -> void:
 	G.block()
 	await E.wait(0.4)
 	# Wind rushes toward the airlock and takes Dex with it.
+	Globals.play_sfx("alarm")
 	await C.player.say("Hey, is it windy in h-")
+	Globals.play_sfx("whoosh")
 	var tween := create_tween().set_parallel()
 	tween.tween_property(C.player, "position", Vector2(290, 92), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(C.player, "rotation", TAU * 2, 0.7)

@@ -20,12 +20,15 @@ func _on_item_used(item: PopochiuInventoryItem) -> void:
 		await C.SnackOTron.say("SLOT B4 IS SOLD OUT. GOOD DAY.")
 		return
 	I.SpaceNickel.remove()
+	Globals.play_sfx("coin")
 	await C.player.say("One space nickel. Slot B4, please.")
 	await C.SnackOTron.say("B4. EXCELLENT CHOICE. THE ONLY CHOICE, REALLY.")
 	await E.wait(0.4)
+	Globals.play_sfx("clunk")
 	await C.SnackOTron.say("*CLUNK*")
 	R.Galley.state.keycard_bought = true
 	I.Keycard.add()
+	Globals.play_sfx("pickup")
 	await C.player.say("Somebody's security keycard. Snacks have really changed.")
 
 

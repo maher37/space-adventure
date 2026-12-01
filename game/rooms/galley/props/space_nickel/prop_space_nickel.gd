@@ -21,4 +21,5 @@ func on_pick_up() -> void:
 	R.Galley.state.nickel_taken = true
 	hide()
 	I.SpaceNickel.add()
+	Globals.play_sfx("pickup")
 	await C.player.say("Finders keepers. That's in the crew handbook. Probably.")

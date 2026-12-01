@@ -5,25 +5,25 @@ extends CanvasLayer
 signal try_again_pressed
 
 const FONT := preload("res://game/gui/fonts/monkeyisland_1991.ttf")
-const SPACE := preload("res://game/art/ui/death_space.png")
 const DEX := preload("res://game/art/characters/dex/dex_sheet.png")
 
 var title := ""
 var joke := ""
 var deaths := 0
+var background: Texture2D
 
 var _dex: Sprite2D
 
 
 func _ready() -> void:
-	layer = 100
+	layer = 90  # Below Popochiu's cursor layer (100), so the cursor draws on top.
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(root)
 
 	var bg := TextureRect.new()
-	bg.texture = SPACE
+	bg.texture = background
 	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
@@ -56,8 +56,19 @@ func _ready() -> void:
 	button.pressed.connect(func() -> void: try_again_pressed.emit())
 	box.add_child(button)
 
+	_show_cursor.call_deferred()
+
 	root.modulate = Color(1, 1, 1, 0)
 	create_tween().tween_property(root, "modulate:a", 1.0, 0.6)
+
+
+# The game hides and blocks its cursor while the GUI is blocked; the player needs it here to click
+# "Try again".
+func _show_cursor() -> void:
+	Cursor.unblock()
+	Cursor.toggle_visibility(true)
+	Cursor.show_main_cursor()
+	Cursor.show_cursor("normal", true)
 
 
 func _process(delta: float) -> void:

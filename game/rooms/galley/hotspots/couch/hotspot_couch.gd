@@ -50,4 +50,6 @@ func _search() -> void:
 	await C.player.say("A fossilized fry. A sock. And...")
 	R.Galley.state.couch_searched = true
 	R.Galley.get_prop("SpaceNickel").show()
-	await C.player.say("A space nickel! It bounced onto the floor.")
+	Globals.play_sfx("coin")
+	await C.player.say("A space nickel! It bounced onto the floor...")
+	await C.player.say("...and rolled right to the far edge of the garbage chute. Of course it did.")

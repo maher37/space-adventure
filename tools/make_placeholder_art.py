@@ -129,6 +129,20 @@ def background():
     rect(d, 220, 74, 252, 86, "yellow")
     d.text((221, 75), "DON'T", fill=P["black"])
 
+    # Open garbage-chute hatch in the floor (x 176-236, y 116-138). Dex has to walk around it.
+    d.polygon([(178, 116), (234, 116), (238, 138), (174, 138)], fill=P["black"])
+    for x in range(176, 238, 6):  # Hazard border.
+        d.line([(x, 115), (x + 3, 115)], fill=P["yellow"])
+        d.line([(x - 2, 139), (x + 1, 139)], fill=P["yellow"])
+    d.line([(177, 116), (173, 138)], fill=P["yellow"]); d.line([(235, 116), (239, 138)], fill=P["yellow"])
+    d.polygon([(184, 120), (228, 120), (231, 136), (181, 136)], fill=(22, 18, 30))
+    for y in (124, 129, 134):  # Chute rungs fading into the dark.
+        d.line([(186, y), (226, y)], fill=P["grey_d"])
+    # The hatch lid, propped open against the floor behind the hole.
+    d.polygon([(180, 108), (232, 108), (234, 115), (178, 115)], fill=P["grey"])
+    d.line([(180, 108), (232, 108)], fill=P["grey_d"])
+    d.text((192, 107), "CHUTE", fill=P["red"])
+
     # Little wall poster for flavour.
     rect(d, 196, 18, 216, 44, "white")
     rect(d, 198, 20, 214, 32, "cyan")
@@ -192,68 +206,161 @@ def inventory_icons():
     rect(d, 2, 13, 21, 15, "yellow")
     save(img, "inventory", "keycard.png")
 
+    img = Image.new("RGBA", (24, 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(2, 3), (8, 1), (15, 3), (21, 1), (21, 16), (15, 18), (8, 16), (2, 18)], fill=P["white"])
+    d.line([(8, 1), (8, 16)], fill=P["grey"]); d.line([(15, 3), (15, 18)], fill=P["grey"])
+    rect(d, 4, 6, 7, 9, "cyan"); rect(d, 10, 8, 13, 11, "suit"); rect(d, 16, 6, 19, 10, "cyan")
+    d.line([(7, 8), (10, 9)], fill=P["black"]); d.line([(13, 9), (16, 8)], fill=P["black"])
+    d.point((11, 9), fill=P["red"])
+    save(img, "inventory", "ship_map.png")
+
+
+DEX_COLOURS = {
+    "O": (42, 24, 22), "H": (112, 62, 30), "h": (156, 96, 50), "E": (70, 38, 20),
+    "S": (240, 188, 148), "s": (204, 142, 104), "W": (250, 250, 250), "K": (20, 16, 24),
+    "M": (150, 50, 50), "m": (90, 24, 30),
+}
+
+# Heads are 14 pixels wide. Mouth rows use M (closed) and are swapped for an open mouth when talking.
+HEAD_R = [
+    "....OOOOOO....",
+    "..OOhhHHHHOO..",
+    ".OhhHHHHHHHHO.",
+    ".OHHHHHHHHHHHO",
+    "OHHHHHHHEEEEHO",
+    "OHHHSSSSSSSSSO",
+    "OHHsSSSSSWWKSO",
+    "OHssSSSSSWWKSO",
+    "OHSsSSSSSSSSSSO",
+    ".OsSSSSSSSSsSSSO",
+    ".OsSSSSSSSSssSO",
+    "..OsSSSSSSMMMO.",
+    "..OOsSSSSSSSO..",
+    "....OOssssOO...",
+]
+HEAD_D = [
+    "....OOOOOO....",
+    "..OOhhHHHHOO..",
+    ".OhhHHHHHHHHO.",
+    "OHHHHHHHHHHHHO",
+    "OHHEEEHHEEEHHO",
+    "OHSSSSSSSSSSHO",
+    "OsSWWKSSWWKSsO",
+    "OsSWWKSSWWKSsO",
+    ".OSSSSSssSSSO.",
+    ".OSSSSSssSSSO.",
+    ".OsSSSSSSSSsO.",
+    "..OsSMMMMSsO..",
+    "...OsSSSSsO...",
+    "....OOOOOO....",
+]
+HEAD_U = [
+    "....OOOOOO....",
+    "..OOhhHHHHOO..",
+    ".OhhHHHHHHHHO.",
+    "OHHHHHHHHHHHHO",
+    "OHHHHHHHHHHHHO",
+    "OHHHHHHHHHHHHO",
+    "OsHHHHHHHHHHsO",
+    "OsHHHHHHHHHHsO",
+    ".OHHHHHHHHHHO.",
+    ".OHHHHHHHHHHO.",
+    ".OHHHHHHHHHHO.",
+    "..OHHHHHHHHO..",
+    "...OsSSSSsO...",
+    "....OOOOOO....",
+]
+
+
+def _paint(img, ox, oy, rows, talk=False):
+    px = img.load()
+    for y, row in enumerate(rows):
+        if talk:
+            row = row.replace("MMMM", "mmmm").replace("MMM", "mKm")
+        for x, ch in enumerate(row):
+            if ch != "." and 0 <= ox + x < img.width:
+                px[ox + x, oy + y] = DEX_COLOURS[ch] + (255,)
+
 
 def dex_sheet():
-    """Dex: 16x32 frames. Rows: right, down, up. Columns: idle, walk1-4, talk1-2."""
-    fw, fh = 16, 32
+    """Dex: 24x44 frames. Rows: right, down, up. Columns: idle, walk1-4, talk1-2."""
+    fw, fh = 24, 44
     cols, rows = 7, 3
     img = Image.new("RGBA", (fw * cols, fh * rows), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    O = (42, 24, 22)
 
-    def body(ox, oy, facing, leg_phase, mouth_open):
-        # Legs.
-        swing = [0, 2, 0, -2][leg_phase] if leg_phase >= 0 else 0
+    def box(x0, y0, x1, y1, c):
+        d.rectangle([x0, y0, x1, y1], fill=P[c] if isinstance(c, str) else c)
+
+    def body(ox, oy, facing, phase, talk):
+        walking = phase >= 0
+        swing = [0, 2, 0, -2][phase] if walking else 0
+        bob = 1 if walking and phase in (1, 3) else 0
+        top = oy + bob
+        # Legs (y 28..39) and boots (40..43).
         if facing == "r":
-            rect(d, ox + 6 + swing, oy + 22, ox + 8 + swing, oy + 29, "suit_d")
-            rect(d, ox + 7 - swing, oy + 22, ox + 9 - swing, oy + 29, "suit")
-            rect(d, ox + 6 + swing, oy + 29, ox + 10 + swing, oy + 31, "boot")
-            rect(d, ox + 7 - swing, oy + 29, ox + 11 - swing, oy + 31, "boot")
+            for dx, c in ((swing, "suit_d"), (-swing, "suit")):
+                box(ox + 9 + dx, oy + 28, ox + 13 + dx, oy + 39, O)
+                box(ox + 10 + dx, oy + 28, ox + 12 + dx, oy + 39, c)
+                box(ox + 9 + dx, oy + 40, ox + 15 + dx, oy + 43, O)
+                box(ox + 10 + dx, oy + 40, ox + 14 + dx, oy + 42, "boot")
         else:
-            lift = [0, 1, 0, -1][leg_phase] if leg_phase >= 0 else 0
-            rect(d, ox + 5, oy + 22, ox + 7, oy + 29 - max(lift, 0), "suit_d")
-            rect(d, ox + 9, oy + 22, ox + 11, oy + 29 - max(-lift, 0), "suit_d")
-            rect(d, ox + 4, oy + 29 - max(lift, 0), ox + 7, oy + 31 - max(lift, 0), "boot")
-            rect(d, ox + 9, oy + 29 - max(-lift, 0), ox + 12, oy + 31 - max(-lift, 0), "boot")
-        # Torso (orange jumpsuit) with a name patch.
-        rect(d, ox + 4, oy + 12, ox + 11, oy + 22, "suit")
-        rect(d, ox + 4, oy + 21, ox + 11, oy + 22, "suit_d")
+            lift = [0, 2, 0, -2][phase] if walking else 0
+            for x0, up in ((6, max(lift, 0)), (13, max(-lift, 0))):
+                box(ox + x0, oy + 28, ox + x0 + 4, oy + 39 - up, O)
+                box(ox + x0 + 1, oy + 28, ox + x0 + 3, oy + 39 - up, "suit_d")
+                box(ox + x0 - 1, oy + 40 - up, ox + x0 + 5, oy + 43 - up, O)
+                box(ox + x0, oy + 40 - up, ox + x0 + 4, oy + 42 - up, "boot")
+        # Torso: orange jumpsuit with collar, belt and a name patch.
+        box(ox + 5, top + 14, ox + 18, top + 29, O)
+        box(ox + 6, top + 15, ox + 17, top + 28, "suit")
+        box(ox + 6, top + 25, ox + 17, top + 26, "suit_d")          # Belt.
+        box(ox + 11, top + 25, ox + 12, top + 26, "yellow")          # Buckle.
         if facing != "u":
-            rect(d, ox + 5, oy + 14, ox + 7, oy + 15, "white")
+            box(ox + 9, top + 15, ox + 14, top + 16, "suit_d")       # Collar.
+            px = 7 if facing == "d" else 12
+            box(ox + px, top + 18, ox + px + 3, top + 20, "white")   # Name patch.
         # Arms.
-        arm = [0, -1, 0, 1][leg_phase] if leg_phase >= 0 else 0
+        arm = [0, -2, 0, 2][phase] if walking else 0
         if facing == "r":
-            rect(d, ox + 7 + arm, oy + 13, ox + 9 + arm, oy + 20, "suit_d")
-            rect(d, ox + 7 + arm, oy + 20, ox + 9 + arm, oy + 21, "skin")
+            box(ox + 10 + arm, top + 16, ox + 14 + arm, top + 26, O)
+            box(ox + 11 + arm, top + 17, ox + 13 + arm, top + 25, "suit_d")
+            box(ox + 11 + arm, top + 26, ox + 13 + arm, top + 28, "skin")
         else:
-            rect(d, ox + 2, oy + 13, ox + 3, oy + 20 + arm, "suit_d")
-            rect(d, ox + 12, oy + 13, ox + 13, oy + 20 - arm, "suit_d")
-            rect(d, ox + 2, oy + 20 + arm, ox + 3, oy + 21 + arm, "skin")
-            rect(d, ox + 12, oy + 20 - arm, ox + 13, oy + 21 - arm, "skin")
-        # Head.
-        rect(d, ox + 4, oy + 3, ox + 11, oy + 11, "skin")
-        rect(d, ox + 4, oy + 11, ox + 11, oy + 11, "skin_d")
-        rect(d, ox + 3, oy + 1, ox + 12, oy + 4, "hair")   # Messy hair.
-        d.point((ox + 12, oy + 0), fill=P["hair"]); d.point((ox + 6, oy + 0), fill=P["hair"])
-        if facing == "r":
-            rect(d, ox + 11, oy + 6, ox + 13, oy + 8, "skin_d")  # Big nose.
-            d.point((ox + 9, oy + 5), fill=P["black"])
-            rect(d, ox + 8, oy + 9, ox + 10, oy + 9 + (1 if mouth_open else 0), "black")
-            rect(d, ox + 3, oy + 4, ox + 5, oy + 8, "hair")
-        elif facing == "d":
-            d.point((ox + 6, oy + 6), fill=P["black"]); d.point((ox + 9, oy + 6), fill=P["black"])
-            rect(d, ox + 7, oy + 7, ox + 8, oy + 8, "skin_d")
-            rect(d, ox + 6, oy + 9, ox + 9, oy + 9 + (1 if mouth_open else 0), "black")
-        else:
-            rect(d, ox + 4, oy + 3, ox + 11, oy + 10, "hair")
+            for x0, a in ((3, arm), (17, -arm)):
+                box(ox + x0, top + 16, ox + x0 + 3, top + 26 + a, O)
+                box(ox + x0 + 1, top + 17, ox + x0 + 2, top + 25 + a, "suit_d")
+                box(ox + x0 + 1, top + 26 + a, ox + x0 + 2, top + 27 + a, "skin")
+        # Neck and head.
+        box(ox + 10, top + 13, ox + 13, top + 15, "skin_d")
+        head = {"r": HEAD_R, "d": HEAD_D, "u": HEAD_U}[facing]
+        _paint(img, ox + 5, top + 0, head, talk)
 
     for r, facing in enumerate(["r", "d", "u"]):
         oy = r * fh
-        body(0, oy, facing, -1, False)                    # Idle.
+        body(0, oy, facing, -1, False)
         for i in range(4):
-            body(fw * (1 + i), oy, facing, i, False)      # Walk.
-        body(fw * 5, oy, facing, -1, True)                # Talk open.
-        body(fw * 6, oy, facing, -1, False)               # Talk closed.
+            body(fw * (1 + i), oy, facing, i, False)
+        body(fw * 5, oy, facing, -1, True)
+        body(fw * 6, oy, facing, -1, False)
     save(img, "characters", "dex", "dex_sheet.png")
+
+
+def chute_death_art():
+    """Dex falling down the garbage chute, for the death screen."""
+    img = Image.new("RGB", (320, 200), (16, 12, 22))
+    d = ImageDraw.Draw(img)
+    for x in range(0, 320, 40):  # Chute walls rushing past.
+        d.rectangle([x, 0, x + 3, 199], fill=(40, 34, 50))
+    for _ in range(40):
+        x, y = random.randrange(320), random.randrange(200)
+        c = random.choice([P["grey_d"], P["green"], P["trim_d"], P["couch_d"]])
+        d.rectangle([x, y, x + random.randrange(3, 9), y + random.randrange(2, 6)], fill=c)
+    d.ellipse([180, 150, 300, 200], fill=(70, 140, 60))
+    d.text((206, 168), "RECYCLER", fill=P["black"])
+    save(img, "ui", "death_chute.png")
 
 
 def death_art():
@@ -278,3 +385,4 @@ if __name__ == "__main__":
     inventory_icons()
     dex_sheet()
     death_art()
+    chute_death_art()

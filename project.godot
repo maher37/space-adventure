@@ -60,10 +60,11 @@ popochiu-skip={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://game/characters/dex/character_dex.gd", "res://game/rooms/galley/room_galley.gd", "res://game/inventory_items/space_nickel/inventory_item_space_nickel.gd", "res://game/inventory_items/keycard/inventory_item_keycard.gd", "res://game/dialogs/vending_chat/dialog_vending_chat.gd", "res://game/dialogs/vending_chat/dialog_vending_chat.tres", "res://game/rooms/galley/props/background/prop_background.gd", "res://game/rooms/galley/props/vending_machine/prop_vending_machine.gd", "res://game/rooms/galley/props/space_nickel/prop_space_nickel.gd", "res://game/rooms/galley/hotspots/airlock_button/hotspot_airlock_button.gd", "res://game/rooms/galley/hotspots/bridge_door/hotspot_bridge_door.gd", "res://game/rooms/galley/hotspots/couch/hotspot_couch.gd", "res://game/rooms/galley/hotspots/window/hotspot_window.gd", "res://game/rooms/galley/hotspots/airlock_door/hotspot_airlock_door.gd", "res://game/characters/snack_o_tron/character_snack_o_tron.gd")
+locale/translations_pot_files=PackedStringArray("res://game/characters/dex/character_dex.gd", "res://game/rooms/galley/room_galley.gd", "res://game/inventory_items/space_nickel/inventory_item_space_nickel.gd", "res://game/inventory_items/keycard/inventory_item_keycard.gd", "res://game/dialogs/vending_chat/dialog_vending_chat.gd", "res://game/dialogs/vending_chat/dialog_vending_chat.tres", "res://game/rooms/galley/props/background/prop_background.gd", "res://game/rooms/galley/props/vending_machine/prop_vending_machine.gd", "res://game/rooms/galley/props/space_nickel/prop_space_nickel.gd", "res://game/rooms/galley/hotspots/airlock_button/hotspot_airlock_button.gd", "res://game/rooms/galley/hotspots/bridge_door/hotspot_bridge_door.gd", "res://game/rooms/galley/hotspots/couch/hotspot_couch.gd", "res://game/rooms/galley/hotspots/window/hotspot_window.gd", "res://game/rooms/galley/hotspots/airlock_door/hotspot_airlock_door.gd", "res://game/characters/snack_o_tron/character_snack_o_tron.gd", "res://game/inventory_items/ship_map/inventory_item_ship_map.gd", "res://game/rooms/galley/hotspots/floor_hatch/hotspot_floor_hatch.gd")
 
 [popochiu]
 
+dialogs/text_speed=0.03
 pixel/pixel_art_textures=true
 
 [rendering]

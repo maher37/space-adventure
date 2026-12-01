@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://v2p15rhwbvt5"]
+
+[ext_resource type="Script" path="res://game/inventory_items/ship_map/inventory_item_ship_map.gd" id="1_hqu2m"]
+[ext_resource type="Texture2D" path="res://game/art/inventory/ship_map.png" id="2_map"]
+
+[node name="ItemShipMap" type="TextureRect" unique_id=621736535]
+texture_filter = 1
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 0
+texture = ExtResource("2_map")
+stretch_mode = 5
+script = ExtResource("1_hqu2m")
+script_name = "ShipMap"
+description = "Ship Map"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=244411570]

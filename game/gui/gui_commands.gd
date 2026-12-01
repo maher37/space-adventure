@@ -21,6 +21,17 @@ func fallback() -> void:
 
 # Called when `E.current_command == Commands.WALK_TO` and `E.command_fallback()` is triggered.
 func walk_to() -> void:
+	# No verb picked + left click on an object = Look at it (the object's own on_look_at if it has
+	# one, otherwise a default line). Right-click and clicks on the floor still walk.
+	var target := E.clicked
+	if (
+		target and not I.active and target.get("clickable")
+		and target.last_click_button == MOUSE_BUTTON_LEFT and target != C.player
+	):
+		E.current_command = NineVerbCommands.Commands.LOOK_AT
+		await target.handle_command(MOUSE_BUTTON_LEFT)
+		E.current_command = NineVerbCommands.Commands.WALK_TO
+		return
 	super()
 
 

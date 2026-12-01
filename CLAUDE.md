@@ -25,8 +25,21 @@ before changing anything that touches a decision.
 - Keep `_on_click()` / `_on_right_click()` calling `E.command_fallback()`.
 - Save puzzle progress in the room's `*_state.gd` (it is saved with the game).
 
+## Movement, hazards and obstacles (D12)
+- To make a spot unwalkable, give a visible prop `obstacle = true` and an `obstacle_polygon`
+  (prop-local coords). The room cuts it out of the walkable area. A second outline in the floor's
+  `interaction_polygon` does NOT make a hole (it gets merged in).
+- The galley's garbage chute is carved by the Background prop's obstacle.
+
+## Audio, map, inventory
+- `Globals.play_music("galley")` / `Globals.play_sfx("coin")` play `game/audio/music_*.ogg` /
+  `sfx_*.ogg` on the Music / Effects buses (`default_bus_layout.tres`). All placeholder.
+- `Globals.toggle_map()` opens the deck map; edit its rooms in `game/map/map_screen.gd`.
+- Popochiu 2.2.1 bug fixed in `game/gui/components/9_verb_inventory_grid/9_verb_inventory_grid.gd`
+  (only one empty slot was found, so Dex could hold one item). Keep that override.
+
 ## Deaths
-Call `Globals.die(title, joke, safe_position)` **before** changing any game state in that action,
+Call `Globals.die(title, joke, safe_position, background)` **before** changing any game state in that action,
 so "Try again" is a clean rewind. Record `safe_position` before Dex walks anywhere.
 
 ## Creating new rooms, characters, items without the editor UI
