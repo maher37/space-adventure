@@ -13,6 +13,6 @@ When a decision changes, edit its row here in the same commit as the code change
 | D6 | **Engine:** Godot 4.7.2 + Popochiu 2.2.1. | ✅ 2026-11-25 | Owner said yes to setting this up. |
 | D7 | Game title, hero name, ship name, story. | ❓ | Everything in room one ("Dex", the Snack-O-Tron, "Third-Class Snack Restocker") is a placeholder Claude wrote. |
 | D8 | Where final art comes from (artist, AI sprite tool, asset packs, mix). | ❓ | All current art is placeholder, drawn by `tools/make_placeholder_art.py`. |
-| D9 | Where it runs: desktop download, web browser, or both. | ❓ | Web export not tested yet. |
+| D9 | **Where it runs:** in a web browser. | ✅ 2026-12-01 | Built with `tools/build_web.sh` and published as a private claude.ai link. Uses the Compatibility renderer (required for web). Desktop download can be added later. |
 | D10 | Replace the Monkey Island-style font before any public release. | ❓ | `monkeyisland_1991.ttf` ships with Popochiu but has no license and an anonymous author. OK for private use. |
 | D11 | Whether to reuse story or jokes from the owner's existing browser space game. | ❓ | Asked on 2026-11-25; no answer yet. |

@@ -43,6 +43,15 @@ setting them through the editor API alone does not stick.
   Prints `PASS`/`FAIL` lines and `RESULT PASS`. Run it after every change to room one.
 - `tools/dev_driver.gd` is an autoload that does nothing unless `DEV_DRIVER` is set.
 
+## Web build (D9)
+- `GODOT=/path/to/godot tools/build_web.sh` exports to `build/web/` (gitignored). Needs the 4.7.2
+  web export templates in `~/.local/share/godot/export_templates/4.7.2.stable/`.
+- The claude.ai artifact host serves only some file types and caps files at 32 MB, so
+  `tools/patch_web_html.py` stores `index.wasm` (gzipped) and `index.pck` as base64 inside `.js`
+  files, and adds a loader to `index.html`. Publish every file in `build/web/` to the existing
+  "Space Adventure" artifact (slug 21bd1c6e-2bab-43c0-80d1-3fc4c3095f26), replacing old files.
+- Renderer must stay `gl_compatibility` for web.
+
 ## Rules
 - Plain language in anything the owner reads. Mark guesses as guesses.
 - Placeholders are placeholders: don't present invented names or story as decided (see D7).

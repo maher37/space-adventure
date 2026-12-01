@@ -3,6 +3,9 @@
 A comedy point-and-click adventure: Space Quest silliness, Monkey Island controls.
 
 ## Play it
+Open the private claude.ai link for "Space Adventure" (in your Claude artifacts). Nothing to install.
+
+## Edit it in Godot (optional)
 1. Install **Godot 4.7.2** (standard version, not .NET) from godotengine.org.
 2. Open Godot, choose **Import**, and pick this folder's `project.godot`.
 3. Press **F5** (or the ▶ Play button, top right).
